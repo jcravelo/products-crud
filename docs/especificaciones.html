@@ -5,6 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Especificaciones — Mini Inventory</title>
   <style>
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: .75rem;
+    }
+    .stack-group { }
+    .stack-group h4 {
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #6366f1;
+      margin-bottom: .5rem;
+    }
+    .stack-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: .3rem 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: .87rem;
+    }
+    .stack-item:last-child { border-bottom: none; }
+    .stack-name { color: #334155; font-weight: 500; }
+    .stack-ver  { color: #64748b; font-family: 'Cascadia Code','Fira Code',monospace; font-size: .8rem; }
+    .warn-box {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      border-radius: 0 8px 8px 0;
+      padding: .75rem 1rem;
+      font-size: .85rem;
+      color: #78350f;
+      margin-top: 1rem;
+    }
+  </style>
+  <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
@@ -387,9 +424,54 @@
     </div>
   </div>
 
-  <!-- ── 5. Checklist ── -->
+  <!-- ── 5. Stack ── -->
   <div class="card">
-    <h2>5. Checklist de implementación</h2>
+    <h2>5. Stack tecnológico</h2>
+
+    <div class="stack-grid">
+
+      <div class="stack-group">
+        <h4>Infraestructura</h4>
+        <div class="stack-item"><span class="stack-name">Docker</span><span class="stack-ver">25.0.2</span></div>
+        <div class="stack-item"><span class="stack-name">Imagen</span><span class="stack-ver">nicecollab/php8.2-apache</span></div>
+        <div class="stack-item"><span class="stack-name">OS contenedor</span><span class="stack-ver">Debian Linux</span></div>
+      </div>
+
+      <div class="stack-group">
+        <h4>Backend</h4>
+        <div class="stack-item"><span class="stack-name">PHP</span><span class="stack-ver">8.2.21</span></div>
+        <div class="stack-item"><span class="stack-name">Laravel</span><span class="stack-ver">12.58.0</span></div>
+        <div class="stack-item"><span class="stack-name">Apache</span><span class="stack-ver">2.4.61</span></div>
+        <div class="stack-item"><span class="stack-name">Composer</span><span class="stack-ver">2.7.7</span></div>
+      </div>
+
+      <div class="stack-group">
+        <h4>Base de datos</h4>
+        <div class="stack-item"><span class="stack-name">MariaDB</span><span class="stack-ver">10.1.38</span></div>
+        <div class="stack-item"><span class="stack-name">Servidor</span><span class="stack-ver">mysqlqm</span></div>
+        <div class="stack-item"><span class="stack-name">Base de datos</span><span class="stack-ver">mini_inventory</span></div>
+      </div>
+
+      <div class="stack-group">
+        <h4>Frontend</h4>
+        <div class="stack-item"><span class="stack-name">Node.js</span><span class="stack-ver">24.11.1</span></div>
+        <div class="stack-item"><span class="stack-name">Vue</span><span class="stack-ver">3.5.32</span></div>
+        <div class="stack-item"><span class="stack-name">Vite</span><span class="stack-ver">8.0.10</span></div>
+        <div class="stack-item"><span class="stack-name">Axios</span><span class="stack-ver">1.15.2</span></div>
+      </div>
+
+    </div>
+
+    <div class="warn-box">
+      <strong>Nota:</strong> MariaDB 10.1 tiene un límite de 767 bytes por índice con <code>utf8mb4</code>.
+      Se aplicó <code>Builder::defaultStringLength(191)</code> en <code>AppServiceProvider</code> para evitar
+      errores al crear índices únicos.
+    </div>
+  </div>
+
+  <!-- ── 6. Checklist ── -->
+  <div class="card">
+    <h2>6. Checklist de implementación</h2>
     <ul class="checklist">
       <li>Configurar <code>.env</code>: <code>DB_DATABASE=mini_inventory</code>, credenciales MySQL</li>
       <li>Crear migration <code>create_product_type_table</code></li>
