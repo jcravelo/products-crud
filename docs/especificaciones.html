@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Especificaciones — Mini Inventory</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f4f6f9;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #1e40af;
+      color: #fff;
+      padding: 2rem 3rem;
+    }
+    header h1 { font-size: 1.8rem; font-weight: 700; }
+    header p  { opacity: .75; margin-top: .25rem; font-size: .95rem; }
+
+    main {
+      max-width: 960px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    /* ── section card ── */
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 2rem;
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1e40af;
+      border-bottom: 2px solid #e0e7ff;
+      padding-bottom: .5rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 1.25rem 0 .5rem;
+      color: #334155;
+    }
+
+    /* ── badge ── */
+    .badge {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .2rem .55rem;
+      border-radius: 999px;
+      letter-spacing: .03em;
+    }
+    .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+    .badge-green  { background: #dcfce7; color: #15803d; }
+    .badge-orange { background: #ffedd5; color: #c2410c; }
+    .badge-gray   { background: #f1f5f9; color: #475569; }
+
+    /* ── table ── */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    thead th {
+      background: #f8fafc;
+      text-align: left;
+      padding: .55rem .75rem;
+      border-bottom: 2px solid #e2e8f0;
+      color: #475569;
+      font-weight: 600;
+    }
+    tbody td {
+      padding: .55rem .75rem;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    code {
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: .1rem .35rem;
+      border-radius: 4px;
+      font-size: .85em;
+    }
+
+    /* ── relation diagram ── */
+    .diagram {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 1rem 0;
+    }
+    .table-box {
+      border: 2px solid #c7d2fe;
+      border-radius: 8px;
+      overflow: hidden;
+      min-width: 190px;
+    }
+    .table-box .tbl-header {
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 700;
+      font-size: .85rem;
+      padding: .4rem .75rem;
+    }
+    .table-box .tbl-row {
+      padding: .3rem .75rem;
+      font-size: .82rem;
+      border-top: 1px solid #e0e7ff;
+      display: flex;
+      justify-content: space-between;
+      gap: .5rem;
+    }
+    .tbl-row.pk  { background: #f5f3ff; }
+    .tbl-row.fk  { background: #fefce8; }
+    .arrow {
+      font-size: 1.5rem;
+      color: #6366f1;
+      align-self: center;
+    }
+    .rel-label {
+      font-size: .75rem;
+      color: #64748b;
+      text-align: center;
+    }
+
+    /* ── migration snippet ── */
+    .snippet {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: .8rem;
+      overflow-x: auto;
+      line-height: 1.7;
+    }
+    .snippet .kw  { color: #7dd3fc; }
+    .snippet .fn  { color: #fbbf24; }
+    .snippet .str { color: #86efac; }
+    .snippet .cm  { color: #64748b; font-style: italic; }
+
+    /* ── checklist ── */
+    ul.checklist { list-style: none; padding: 0; }
+    ul.checklist li {
+      padding: .35rem 0 .35rem 1.75rem;
+      position: relative;
+      font-size: .92rem;
+    }
+    ul.checklist li::before {
+      content: '☐';
+      position: absolute;
+      left: 0;
+      color: #94a3b8;
+    }
+
+    /* ── info box ── */
+    .info-box {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      border-radius: 0 8px 8px 0;
+      padding: .85rem 1.1rem;
+      font-size: .88rem;
+      color: #1e3a5f;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Mini Inventory — Especificaciones de Base de Datos</h1>
+  <p>Fase 1 · Migraciones Laravel · Base de datos MySQL: <code style="background:rgba(255,255,255,.15);color:#fff">mini_inventory</code></p>
+</header>
+
+<main>
+
+  <!-- ── 1. Contexto ── -->
+  <div class="card">
+    <h2>1. Contexto del proyecto</h2>
+    <p>
+      Sistema de almacén de productos con tres categorías (<em>Televisor</em>, <em>Laptop</em>, <em>Zapato</em>)
+      y cálculo automático de precio de venta según márgenes de utilidad por categoría.
+      Esta fase cubre únicamente la definición de las tablas base del catálogo.
+    </p>
+    <br>
+    <div class="info-box">
+      <strong>Stack:</strong> Laravel (compatible con PHP 7) · MySQL 5.7+ ·
+      Base de datos: <code>mini_inventory</code>
+    </div>
+    <br>
+    <div class="info-box" style="background:#f0fdf4;border-color:#22c55e;color:#14532d;">
+      <strong>Conexión MySQL (desarrollo):</strong><br>
+      <code>DB_HOST=mysqlqm</code> &nbsp;·&nbsp;
+      <code>DB_DATABASE=mini_inventory</code> &nbsp;·&nbsp;
+      <code>DB_USERNAME=root</code> &nbsp;·&nbsp;
+      <code>DB_PASSWORD=root</code>
+    </div>
+  </div>
+
+  <!-- ── 2. Tablas ── -->
+  <div class="card">
+    <h2>2. Tablas a crear</h2>
+
+    <!-- product_type -->
+    <h3>2.1 &nbsp;<code>product_type</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th><th>Tipo</th><th>Opciones</th><th>Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code> <span class="badge badge-blue">PK</span></td>
+          <td><code>BIGINT UNSIGNED</code></td>
+          <td>AUTO_INCREMENT, NOT NULL</td>
+          <td>Llave primaria</td>
+        </tr>
+        <tr>
+          <td><code>name</code></td>
+          <td><code>VARCHAR(100)</code></td>
+          <td>NOT NULL</td>
+          <td>Nombre del tipo: <em>Televisor</em>, <em>Laptop</em>, <em>Zapato</em></td>
+        </tr>
+        <tr>
+          <td><code>timestamps</code> <span class="badge badge-gray">auto</span></td>
+          <td><code>TIMESTAMP</code></td>
+          <td>NULLABLE</td>
+          <td><code>created_at</code> / <code>updated_at</code> generados por Laravel</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- products -->
+    <h3>2.2 &nbsp;<code>products</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th><th>Tipo</th><th>Opciones</th><th>Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code> <span class="badge badge-blue">PK</span></td>
+          <td><code>BIGINT UNSIGNED</code></td>
+          <td>AUTO_INCREMENT, NOT NULL</td>
+          <td>Llave primaria</td>
+        </tr>
+        <tr>
+          <td><code>name</code></td>
+          <td><code>VARCHAR(255)</code></td>
+          <td>NOT NULL</td>
+          <td>Nombre del producto</td>
+        </tr>
+        <tr>
+          <td><code>type_id</code> <span class="badge badge-orange">FK</span></td>
+          <td><code>BIGINT UNSIGNED</code></td>
+          <td>NOT NULL</td>
+          <td>Referencia a <code>product_type.id</code></td>
+        </tr>
+        <tr>
+          <td><code>sku</code></td>
+          <td><code>VARCHAR(100)</code></td>
+          <td>NOT NULL, UNIQUE</td>
+          <td>Código único de identificación del producto</td>
+        </tr>
+        <tr>
+          <td><code>brand</code></td>
+          <td><code>VARCHAR(100)</code></td>
+          <td>NOT NULL</td>
+          <td>Marca del producto</td>
+        </tr>
+        <tr>
+          <td><code>sale_price</code></td>
+          <td><code>DECIMAL(10, 2)</code></td>
+          <td>NOT NULL</td>
+          <td>Precio de venta calculado (costo × margen según tipo)</td>
+        </tr>
+        <tr>
+          <td><code>timestamps</code> <span class="badge badge-gray">auto</span></td>
+          <td><code>TIMESTAMP</code></td>
+          <td>NULLABLE</td>
+          <td><code>created_at</code> / <code>updated_at</code> generados por Laravel</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── 3. Relación ── -->
+  <div class="card">
+    <h2>3. Relación entre tablas</h2>
+
+    <div class="diagram">
+      <div>
+        <div class="table-box">
+          <div class="tbl-header">product_type</div>
+          <div class="tbl-row pk"><span><code>id</code> PK</span><span class="badge badge-blue">BIGINT</span></div>
+          <div class="tbl-row"><span><code>name</code></span><span class="badge badge-gray">VARCHAR</span></div>
+        </div>
+        <div class="rel-label" style="margin-top:.4rem">uno</div>
+      </div>
+      <div class="arrow">1 →&nbsp;N</div>
+      <div>
+        <div class="table-box">
+          <div class="tbl-header">products</div>
+          <div class="tbl-row pk"><span><code>id</code> PK</span><span class="badge badge-blue">BIGINT</span></div>
+          <div class="tbl-row"><span><code>name</code></span><span class="badge badge-gray">VARCHAR</span></div>
+          <div class="tbl-row fk"><span><code>type_id</code> FK</span><span class="badge badge-orange">BIGINT</span></div>
+          <div class="tbl-row"><span><code>sku</code></span><span class="badge badge-gray">VARCHAR</span></div>
+          <div class="tbl-row"><span><code>brand</code></span><span class="badge badge-gray">VARCHAR</span></div>
+          <div class="tbl-row"><span><code>sale_price</code></span><span class="badge badge-gray">DECIMAL</span></div>
+        </div>
+        <div class="rel-label" style="margin-top:.4rem">muchos</div>
+      </div>
+    </div>
+
+    <p style="font-size:.88rem;color:#475569;margin-top:.75rem">
+      Un <strong>product_type</strong> puede tener muchos <strong>products</strong>.
+      La restricción <code>FOREIGN KEY (type_id) REFERENCES product_type(id)</code>
+      con <code>ON DELETE RESTRICT</code> evita eliminar un tipo que tenga productos asociados.
+    </p>
+  </div>
+
+  <!-- ── 4. Estructura de migraciones ── -->
+  <div class="card">
+    <h2>4. Archivos de migración a generar</h2>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Nombre del archivo</th><th>Descripción</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><code>2024_01_01_000001_create_product_type_table.php</code></td>
+          <td>Crea la tabla <code>product_type</code> — debe ejecutarse primero</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><code>2024_01_01_000002_create_products_table.php</code></td>
+          <td>Crea la tabla <code>products</code> con la FK hacia <code>product_type</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:1.25rem">Estructura esperada — Migration 1</h3>
+    <div class="snippet">
+<span class="cm">// database/migrations/2024_01_01_000001_create_product_type_table.php</span>
+<span class="kw">Schema</span>::<span class="fn">create</span>(<span class="str">'product_type'</span>, <span class="kw">function</span> (Blueprint $table) {
+    $table-&gt;<span class="fn">bigIncrements</span>(<span class="str">'id'</span>);
+    $table-&gt;<span class="fn">string</span>(<span class="str">'name'</span>, 100);
+    $table-&gt;<span class="fn">timestamps</span>();
+});
+    </div>
+
+    <h3 style="margin-top:1.25rem">Estructura esperada — Migration 2</h3>
+    <div class="snippet">
+<span class="cm">// database/migrations/2024_01_01_000002_create_products_table.php</span>
+<span class="kw">Schema</span>::<span class="fn">create</span>(<span class="str">'products'</span>, <span class="kw">function</span> (Blueprint $table) {
+    $table-&gt;<span class="fn">bigIncrements</span>(<span class="str">'id'</span>);
+    $table-&gt;<span class="fn">string</span>(<span class="str">'name'</span>);
+    $table-&gt;<span class="fn">unsignedBigInteger</span>(<span class="str">'type_id'</span>);
+    $table-&gt;<span class="fn">string</span>(<span class="str">'sku'</span>, 100)-&gt;<span class="fn">unique</span>();
+    $table-&gt;<span class="fn">string</span>(<span class="str">'brand'</span>, 100);
+    $table-&gt;<span class="fn">decimal</span>(<span class="str">'sale_price'</span>, 10, 2);
+    $table-&gt;<span class="fn">timestamps</span>();
+
+    $table-&gt;<span class="fn">foreign</span>(<span class="str">'type_id'</span>)
+          -&gt;<span class="fn">references</span>(<span class="str">'id'</span>)
+          -&gt;<span class="fn">on</span>(<span class="str">'product_type'</span>)
+          -&gt;<span class="fn">onDelete</span>(<span class="str">'restrict'</span>);
+});
+    </div>
+
+    <br>
+    <div class="info-box">
+      Se usa <code>bigIncrements</code> y <code>unsignedBigInteger</code> en lugar de
+      <code>id()</code> / <code>foreignId()</code> para garantizar compatibilidad con PHP 7
+      y Laravel 5.x / 6.x.
+    </div>
+  </div>
+
+  <!-- ── 5. Checklist ── -->
+  <div class="card">
+    <h2>5. Checklist de implementación</h2>
+    <ul class="checklist">
+      <li>Configurar <code>.env</code>: <code>DB_DATABASE=mini_inventory</code>, credenciales MySQL</li>
+      <li>Crear migration <code>create_product_type_table</code></li>
+      <li>Crear migration <code>create_products_table</code> con FK a <code>product_type</code></li>
+      <li>Verificar orden de ejecución por timestamp en el nombre del archivo</li>
+      <li>Ejecutar <code>php artisan migrate</code> y confirmar ambas tablas en MySQL</li>
+      <li>Crear Seeders con los 3 tipos iniciales (Televisor, Laptop, Zapato)</li>
+    </ul>
+  </div>
+
+</main>
+</body>
+</html>
